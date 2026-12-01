@@ -20,6 +20,9 @@ class AdminAccountDeletionService
         }
 
         DB::transaction(function () use ($admin): void {
+            DB::table('sessions')->where('user_id', $admin->id)->delete();
+            DB::table('password_reset_tokens')->where('email', $admin->email)->delete();
+
             foreach (['public', 'local'] as $diskName) {
                 $disk = Storage::disk($diskName);
                 $directory = 'users/'.$admin->id;
