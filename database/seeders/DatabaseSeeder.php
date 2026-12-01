@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             JobVacancySeeder::class,
             RecruitmentGuideSeeder::class,
             SelectionStageTemplateSeeder::class,
+            DemoSuperadminSeeder::class,
         ]);
     }
 }

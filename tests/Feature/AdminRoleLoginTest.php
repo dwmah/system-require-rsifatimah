@@ -60,4 +60,22 @@ class AdminRoleLoginTest extends TestCase
             ->assertRedirect('/masuk')
             ->assertSessionHasErrors('email');
     }
+
+    public function test_admin_logout_returns_to_admin_login_page(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->post(route('logout'))
+            ->assertRedirect(route('admin.login'));
+    }
+
+    public function test_superadmin_logout_returns_to_superadmin_login_page(): void
+    {
+        $superadmin = User::factory()->superadmin()->create();
+
+        $this->actingAs($superadmin)
+            ->post(route('logout'))
+            ->assertRedirect(route('superadmin.login'));
+    }
 }

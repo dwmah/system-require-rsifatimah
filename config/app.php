@@ -15,6 +15,12 @@ return [
 
     'name' => env('APP_NAME', 'Laravel'),
 
+    'demo_superadmin' => [
+        'name' => env('DEMO_SUPERADMIN_NAME', 'Demo Superadmin'),
+        'email' => env('DEMO_SUPERADMIN_EMAIL'),
+        'password' => env('DEMO_SUPERADMIN_PASSWORD'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment
