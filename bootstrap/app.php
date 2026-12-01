@@ -4,6 +4,7 @@ use App\Http\Middleware\EnsureApplicantAccountIsActive;
 use App\Http\Middleware\EnsurePublicRecruitmentIsOpen;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsApplicant;
+use App\Http\Middleware\EnsureUserIsSuperadmin;
 use App\Http\Middleware\RedirectAuthenticatedApplicants;
 use App\Http\Middleware\SecurityHeadersMiddleware;
 use Illuminate\Foundation\Application;
@@ -33,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'recruitment.open' => EnsurePublicRecruitmentIsOpen::class,
             'applicant.active' => EnsureApplicantAccountIsActive::class,
             'admin' => EnsureUserIsAdmin::class,
+            'superadmin' => EnsureUserIsSuperadmin::class,
             'applicant' => EnsureUserIsApplicant::class,
             'applicant.redirect' => RedirectAuthenticatedApplicants::class,
         ]);

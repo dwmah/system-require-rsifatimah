@@ -11,6 +11,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Auth\RoleLoginController;
 use App\Http\Controllers\Portal\ApplicantApplicationController;
 use App\Http\Controllers\Portal\ApplicantCertificationController;
 use App\Http\Controllers\Portal\ApplicantDocumentController;
@@ -26,7 +27,9 @@ use App\Http\Controllers\Portal\PortalHomeController;
 use App\Http\Controllers\Portal\ProfileController;
 use App\Http\Controllers\Public\GuideController;
 use App\Http\Controllers\Public\VacancyController;
+use App\Http\Controllers\Superadmin\AdminAccountController;
 use App\Models\JobApplication;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -71,6 +74,11 @@ Route::middleware('guest')->group(function () {
         ->name('password.email');
     Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
     Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.update');
+
+    Route::get('/admin/login', fn () => app(RoleLoginController::class)->create('admin'))->name('admin.login');
+    Route::post('/admin/login', fn (Request $request) => app(RoleLoginController::class)->store($request, 'admin'))->name('admin.login.store');
+    Route::get('/superadmin/login', fn () => app(RoleLoginController::class)->create('superadmin'))->name('superadmin.login');
+    Route::post('/superadmin/login', fn (Request $request) => app(RoleLoginController::class)->store($request, 'superadmin'))->name('superadmin.login.store');
 });
 
 // Shared Authenticated Routes
@@ -197,6 +205,16 @@ Route::middleware(['auth', 'applicant'])->prefix('portal/profil')->name('profile
 // PANEL ADMIN HRD / SDI (SUPER USER)
 // =========================================================================
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::middleware('superadmin')->group(function () {
+        Route::get('/admins', [AdminAccountController::class, 'index'])->name('admins.index');
+        Route::get('/admins/create', [AdminAccountController::class, 'create'])->name('admins.create');
+        Route::post('/admins', [AdminAccountController::class, 'store'])->name('admins.store');
+        Route::get('/admins/{admin}/edit', [AdminAccountController::class, 'edit'])->name('admins.edit');
+        Route::patch('/admins/{admin}', [AdminAccountController::class, 'update'])->name('admins.update');
+        Route::delete('/admins/{admin}', [AdminAccountController::class, 'destroy'])->name('admins.destroy');
+        Route::post('/admins/{admin}/restore', [AdminAccountController::class, 'restore'])->withTrashed()->name('admins.restore');
+        Route::delete('/admins/{admin}/force-delete', [AdminAccountController::class, 'forceDelete'])->name('admins.force-delete');
+    });
     // Dashboard Utama
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
 

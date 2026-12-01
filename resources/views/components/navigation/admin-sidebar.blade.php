@@ -92,6 +92,12 @@
                         <span>Rekap per Periode</span>
                     </div>
                 </a>
+                @if(auth()->user()?->isSuperadmin())
+                    <a href="{{ route('admin.admins.index') }}"
+                       class="flex items-center justify-between px-5 py-2.5 text-sm font-medium border-l-4 transition-colors {{ request()->routeIs('admin.admins*') ? 'bg-[#E6F2F8] text-[#0179B5] font-semibold border-[#0179B5]' : 'border-transparent text-slate-600 hover:text-[#0179B5] hover:bg-slate-50' }}">
+                        <span>Manajemen Admin</span>
+                    </a>
+                @endif
             </nav>
         </div>
 

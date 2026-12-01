@@ -1,0 +1,57 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class AdminRoleLoginTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_superadmin_login_page_accepts_only_superadmin(): void
+    {
+        $superadmin = User::factory()->superadmin()->create([
+            'email' => 'superadmin@example.com',
+            'password' => 'password',
+        ]);
+
+        $this->post('/superadmin/login', [
+            'email' => $superadmin->email,
+            'password' => 'password',
+        ])->assertRedirect(route('admin.dashboard'));
+    }
+
+    public function test_admin_cannot_login_through_superadmin_login(): void
+    {
+        $admin = User::factory()->admin()->create([
+            'email' => 'admin@example.com',
+            'password' => 'password',
+        ]);
+
+        $this->from('/superadmin/login')
+            ->post('/superadmin/login', [
+                'email' => $admin->email,
+                'password' => 'password',
+            ])
+            ->assertRedirect('/superadmin/login')
+            ->assertSessionHasErrors('email');
+    }
+
+    public function test_admin_cannot_login_through_applicant_login(): void
+    {
+        $admin = User::factory()->admin()->create([
+            'email' => 'admin@example.com',
+            'password' => 'password',
+        ]);
+
+        $this->from('/masuk')
+            ->post(route('login.store'), [
+                'email' => $admin->email,
+                'password' => 'password',
+            ])
+            ->assertRedirect('/masuk')
+            ->assertSessionHasErrors('email');
+    }
+}

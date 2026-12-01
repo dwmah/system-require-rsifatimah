@@ -29,10 +29,16 @@ class NewPasswordController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $user = User::where('email', $request->input('email'))->first();
+        $passwordRules = ['required', 'confirmed', 'min:8'];
+        if ($user?->isApplicant()) {
+            $passwordRules[] = 'regex:/^(?=.*[A-Za-z])(?=.*\d).+$/';
+        }
+
         $request->validate([
             'token' => ['required'],
             'email' => ['required', 'email'],
-            'password' => ['required', 'confirmed', 'min:8', 'regex:/^(?=.*[A-Za-z])(?=.*\d).+$/'],
+            'password' => $passwordRules,
         ], [
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Format email tidak valid.',

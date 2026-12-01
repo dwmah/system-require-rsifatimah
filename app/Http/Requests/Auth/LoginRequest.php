@@ -82,7 +82,7 @@ class LoginRequest extends FormRequest
 
         $primaryKey = $this->has('email') ? 'email' : 'login';
 
-        if (! $user || ! Hash::check($this->input('password'), $user->password)) {
+        if (! $user || ! $user->isApplicant() || ! Hash::check($this->input('password'), $user->password)) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([

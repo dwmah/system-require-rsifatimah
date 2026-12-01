@@ -1,0 +1,4 @@
+<x-layouts.admin title="Tambah Admin">
+    <x-slot name="sidebar"><x-navigation.admin-sidebar /></x-slot>
+    <div class="max-w-xl"><h1 class="text-2xl font-bold mb-6">Tambah Admin</h1><form method="POST" action="{{ route('admin.admins.store') }}" class="space-y-4 bg-white p-6 rounded-lg border">@csrf @foreach(['name'=>'Nama','email'=>'Email','password'=>'Password','password_confirmation'=>'Konfirmasi Password'] as $field=>$label)<div><label class="block text-sm font-semibold mb-1" for="{{ $field }}">{{ $label }}</label><input id="{{ $field }}" name="{{ $field }}" type="{{ str_contains($field, 'password') ? 'password' : ($field === 'email' ? 'email' : 'text') }}" value="{{ old($field) }}" required class="w-full rounded border-slate-300">@error($field)<p class="text-sm text-red-600">{{ $message }}</p>@enderror</div>@endforeach<button class="px-4 py-2 rounded bg-sky-600 text-white">Simpan</button></form></div>
+</x-layouts.admin>
