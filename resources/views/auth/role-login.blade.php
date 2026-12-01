@@ -12,7 +12,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('role.login.store', $role) }}" class="space-y-4">
+    <form method="POST" action="{{ route($role === 'superadmin' ? 'superadmin.login.store' : 'admin.login.store') }}" class="space-y-4">
         @csrf
         <div>
             <label for="email" class="block text-xs font-semibold text-slate-700 mb-1.5">Alamat Email</label>

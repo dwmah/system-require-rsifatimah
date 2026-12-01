@@ -10,6 +10,12 @@ class AdminRoleLoginTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_role_login_pages_render_with_their_role_specific_post_routes(): void
+    {
+        $this->get('/admin/login')->assertOk()->assertSee('admin/login');
+        $this->get('/superadmin/login')->assertOk()->assertSee('superadmin/login');
+    }
+
     public function test_superadmin_login_page_accepts_only_superadmin(): void
     {
         $superadmin = User::factory()->superadmin()->create([
