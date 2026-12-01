@@ -95,7 +95,12 @@
                 @if(auth()->user()?->isSuperadmin())
                     <a href="{{ route('admin.admins.index') }}"
                        class="flex items-center justify-between px-5 py-2.5 text-sm font-medium border-l-4 transition-colors {{ request()->routeIs('admin.admins*') ? 'bg-[#E6F2F8] text-[#0179B5] font-semibold border-[#0179B5]' : 'border-transparent text-slate-600 hover:text-[#0179B5] hover:bg-slate-50' }}">
-                        <span>Manajemen Admin</span>
+                        <div class="flex items-center gap-3">
+                            <svg class="w-4 h-4 {{ request()->routeIs('admin.admins*') ? 'text-[#0179B5]' : 'text-slate-400' }}" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2m7-10a4 4 0 100-8 4 4 0 000 8zm8 10v-2a4 4 0 00-3-3.87m-1-12a4 4 0 010 7.75" />
+                            </svg>
+                            <span>Manajemen Admin</span>
+                        </div>
                     </a>
                 @endif
             </nav>

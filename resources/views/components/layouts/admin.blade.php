@@ -127,6 +127,11 @@
                         <a href="{{ route('admin.lifecycle.index') }}" class="flex items-center px-3 py-2 text-sm font-medium rounded-lg {{ request()->routeIs('admin.lifecycle*') ? 'bg-[#E6F2F8] text-[#0179B5]' : 'text-slate-700 hover:bg-slate-100' }}">
                             Siklus Akun / Arsip
                         </a>
+                        @if(auth()->user()?->isSuperadmin())
+                            <a href="{{ route('admin.admins.index') }}" class="flex items-center px-3 py-2 text-sm font-medium rounded-lg {{ request()->routeIs('admin.admins*') ? 'bg-[#E6F2F8] text-[#0179B5]' : 'text-slate-700 hover:bg-slate-100' }}">
+                                Manajemen Admin
+                            </a>
+                        @endif
                     </nav>
                 </div>
             </div>
