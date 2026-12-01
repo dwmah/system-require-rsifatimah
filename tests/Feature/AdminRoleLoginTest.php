@@ -78,4 +78,16 @@ class AdminRoleLoginTest extends TestCase
             ->post(route('logout'))
             ->assertRedirect(route('superadmin.login'));
     }
+
+    public function test_admin_login_is_rate_limited(): void
+    {
+        foreach (range(1, 6) as $attempt) {
+            $response = $this->from('/admin/login')->post(route('admin.login.store'), [
+                'email' => 'unknown@example.com',
+                'password' => 'wrong-password',
+            ]);
+        }
+
+        $response->assertTooManyRequests();
+    }
 }

@@ -60,6 +60,13 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        RateLimiter::for('admin-login', function (Request $request) {
+            return [
+                Limit::perMinute(5)
+                    ->by('admin-login:'.$request->ip().'|'.strtolower(trim((string) $request->input('email')))),
+            ];
+        });
+
         RateLimiter::for('password-reset-link', function (Request $request) {
             $limits = [
                 Limit::perMinute(5)

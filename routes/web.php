@@ -77,9 +77,13 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.update');
 
     Route::get('/admin/login', fn () => app(RoleLoginController::class)->create('admin'))->name('admin.login');
-    Route::post('/admin/login', fn (Request $request) => app(RoleLoginController::class)->store($request, 'admin'))->name('admin.login.store');
+    Route::post('/admin/login', fn (Request $request) => app(RoleLoginController::class)->store($request, 'admin'))
+        ->middleware('throttle:admin-login')
+        ->name('admin.login.store');
     Route::get('/superadmin/login', fn () => app(RoleLoginController::class)->create('superadmin'))->name('superadmin.login');
-    Route::post('/superadmin/login', fn (Request $request) => app(RoleLoginController::class)->store($request, 'superadmin'))->name('superadmin.login.store');
+    Route::post('/superadmin/login', fn (Request $request) => app(RoleLoginController::class)->store($request, 'superadmin'))
+        ->middleware('throttle:admin-login')
+        ->name('superadmin.login.store');
 });
 
 // Shared Authenticated Routes
