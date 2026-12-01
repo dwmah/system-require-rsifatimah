@@ -43,7 +43,7 @@
                         </div>
                         <div class="hidden md:flex flex-col text-left leading-tight">
                             <span class="text-sm font-semibold text-white">{{ auth()->user()->name }}</span>
-                            <span class="text-xs text-sky-100">Super User / SDI</span>
+                            <span class="text-xs text-sky-100">{{ auth()->user()->isSuperadmin() ? 'Superadmin / SDI' : 'Admin / SDI' }}</span>
                         </div>
                         <svg class="w-3.5 h-3.5 text-sky-100" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path d="M19 9l-7 7-7-7" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
@@ -62,9 +62,13 @@
                         <div class="px-4 py-2.5">
                             <p class="text-sm font-semibold text-slate-900 truncate">{{ auth()->user()->name }}</p>
                             <p class="text-xs text-slate-500 truncate mt-0.5">{{ auth()->user()->email }}</p>
-                            <span class="inline-block mt-1.5 px-2 py-0.5 text-xs font-medium bg-sky-50 text-[#0179B5] rounded border border-sky-100">Super User SDI</span>
+                            <span class="inline-block mt-1.5 px-2 py-0.5 text-xs font-medium bg-sky-50 text-[#0179B5] rounded border border-sky-100">{{ auth()->user()->isSuperadmin() ? 'Superadmin SDI' : 'Admin SDI' }}</span>
                         </div>
                         <div class="py-1">
+                            <a href="{{ route('admin.settings.edit') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
+                                <svg class="w-4 h-4 text-slate-400" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M10.5 6h9m-9 6h9m-9 6h9M4.5 6h.01M4.5 12h.01M4.5 18h.01" /></svg>
+                                <span>Pengaturan Akun</span>
+                            </a>
                             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 transition-colors">
                                 <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
                                 <span>Dashboard SDI</span>

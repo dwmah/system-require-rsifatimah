@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminGuideController;
 use App\Http\Controllers\Admin\AdminLifecycleController;
 use App\Http\Controllers\Admin\AdminRecapController;
+use App\Http\Controllers\Admin\AdminSettingsController;
 use App\Http\Controllers\Admin\AdminTimelineController;
 use App\Http\Controllers\Admin\AdminVacancyController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -205,6 +206,9 @@ Route::middleware(['auth', 'applicant'])->prefix('portal/profil')->name('profile
 // PANEL ADMIN HRD / SDI (SUPER USER)
 // =========================================================================
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/pengaturan-akun', [AdminSettingsController::class, 'edit'])->name('settings.edit');
+    Route::patch('/pengaturan-akun', [AdminSettingsController::class, 'update'])->name('settings.update');
+
     Route::middleware('superadmin')->group(function () {
         Route::get('/admins', [AdminAccountController::class, 'index'])->name('admins.index');
         Route::get('/admins/create', [AdminAccountController::class, 'create'])->name('admins.create');
