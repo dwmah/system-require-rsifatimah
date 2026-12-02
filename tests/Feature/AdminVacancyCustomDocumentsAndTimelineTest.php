@@ -312,7 +312,7 @@ class AdminVacancyCustomDocumentsAndTimelineTest extends TestCase
         $response = $this->actingAs($this->applicant)->get(route('portal.applications.documents.index', $application));
 
         $response->assertStatus(200);
-        $response->assertSee('Batas Waktu Pengisian & Unggah Berkas:', false);
+        $response->assertSee('Batas Waktu Pengisian &amp; Unggah Berkas:', false);
         $response->assertSee('Ijazah D3 Analis Kesehatan');
     }
 

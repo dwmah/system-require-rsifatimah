@@ -78,10 +78,8 @@ class VacancyController extends Controller
      */
     public function show(JobVacancy $jobVacancy): View
     {
-        // Pastikan lowongan benar-benar sedang dibuka untuk publik
-        if (! $jobVacancy->isCurrentlyOpen()) {
-            abort(404, 'Lowongan pekerjaan tidak ditemukan atau pendaftaran telah ditutup.');
-        }
+        // Detail lowongan tetap dapat dibaca setelah pendaftaran ditutup.
+        // Status dan tombol pendaftaran tetap mengikuti jendela waktu aktif.
 
         // Eager load seluruh relasi dengan urutan sort_order untuk mencegah N+1 query
         $jobVacancy->load([

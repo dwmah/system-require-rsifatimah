@@ -302,7 +302,7 @@ class JobApplicationService
                 if ($user->applicantProfile && $user->applicantProfile->photo_path) {
                     Storage::disk('public')->delete($user->applicantProfile->photo_path);
                 }
-                $user->delete();
+                $user->forceDelete();
             }
         });
     }

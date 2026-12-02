@@ -152,43 +152,12 @@ class SelectionTrackingService
 
         $stages = $snapshot->vacancy_data['selection_stages'] ?? [];
 
-        $liveStages = $application->jobVacancy
-            ? $application->jobVacancy->selectionStages()->orderBy('sort_order')->orderBy('id')->get()
-            : collect();
-        $liveStagesById = $liveStages->keyBy('id');
-
         $application->load('stageHistories');
         $histories = $application->stageHistories->keyBy('vacancy_selection_stage_id');
-
-        // Filter out ghost stages from snapshot that no longer exist in liveStages and have no history
-        if ($liveStages->isNotEmpty()) {
-            $stages = array_values(array_filter($stages, function ($stg) use ($liveStagesById, $histories) {
-                $stgId = (int) ($stg['id'] ?? 0);
-
-                return $liveStagesById->has($stgId) || $histories->has($stgId);
-            }));
-        }
-
-        // Merge / reconcile: sertakan setiap tahapan live yang belum ada di snapshot
-        $snapshotStageIds = [];
-        foreach ($stages as $stage) {
-            if (isset($stage['id'])) {
-                $snapshotStageIds[] = (int) $stage['id'];
-            }
-        }
-
-        foreach ($liveStages as $liveStage) {
-            if (! in_array((int) $liveStage->id, $snapshotStageIds, true)) {
-                $stages[] = [
-                    'id' => (int) $liveStage->id,
-                    'name' => (string) ($liveStage->name ?? 'Tahapan Seleksi'),
-                    'description' => $liveStage->description,
-                    'sort_order' => (int) ($liveStage->sort_order ?? (count($stages) + 1)),
-                    'start_at' => $liveStage->start_at?->toIso8601String(),
-                    'end_at' => $liveStage->end_at?->toIso8601String(),
-                ];
-            }
-        }
+        $snapshotStageIds = collect($stages)->pluck('id')->map(fn ($id) => (int) $id)->all();
+        $liveStagesById = $application->jobVacancy
+            ? $application->jobVacancy->selectionStages()->whereIn('id', $snapshotStageIds)->get()->keyBy('id')
+            : collect();
 
         if (empty($stages)) {
             return [
@@ -198,29 +167,38 @@ class SelectionTrackingService
             ];
         }
 
-        // Jika liveStage ada, sinkronkan sort_order dengan liveStage agar urutan selalu konsisten
-        foreach ($stages as &$stageItem) {
-            $sId = (int) ($stageItem['id'] ?? 0);
-            if ($liveStage = $liveStagesById->get($sId)) {
-                $stageItem['sort_order'] = (int) $liveStage->sort_order;
-            }
-        }
-        unset($stageItem);
-
         usort($stages, fn ($a, $b) => ($a['sort_order'] ?? 0) <=> ($b['sort_order'] ?? 0));
 
         $stagesOutput = [];
         $hasFailedBefore = false;
         $currentStageIdentified = false;
+        $publishedFailedStageIndexes = [];
+        foreach (array_values($stages) as $stageIndex => $stage) {
+            $history = $histories->get((int) ($stage['id'] ?? 0));
+            if ($history && $this->isStagePublished($history) && $history->status === ApplicationStageStatus::FAILED) {
+                $publishedFailedStageIndexes[] = $stageIndex;
+            }
+        }
 
-        foreach ($stages as $stage) {
+        foreach ($stages as $stageIndex => $stage) {
             $stageId = (int) ($stage['id'] ?? 0);
             $liveStage = $liveStagesById->get($stageId);
             $history = $histories->get($stageId);
             $isPublished = $this->isStagePublished($history);
+            $hasFailedBefore = $hasFailedBefore || (bool) array_filter(
+                $publishedFailedStageIndexes,
+                fn (int $failedStageIndex): bool => $failedStageIndex < $stageIndex
+            );
 
             if ($hasFailedBefore && ! $isPublished) {
                 // Subsequent stage after a published FAILED stage
+                $publicState = 'not_continued';
+                $publicLabel = 'Tidak Dilanjutkan';
+                $badgeClass = 'bg-slate-100 text-slate-500 border-slate-200';
+                $applicantMessage = null;
+                $publishedAt = null;
+                $isCurrent = false;
+            } elseif ($hasFailedBefore && $isPublished && $history?->status === ApplicationStageStatus::FAILED) {
                 $publicState = 'not_continued';
                 $publicLabel = 'Tidak Dilanjutkan';
                 $badgeClass = 'bg-slate-100 text-slate-500 border-slate-200';
@@ -261,7 +239,6 @@ class SelectionTrackingService
                         $publicState = 'failed',
                         $publicLabel = 'Tidak Lolos',
                         $badgeClass = 'bg-red-50 text-red-700 border-red-200',
-                        $hasFailedBefore = true,
                     ],
                     default => [
                         $publicState = 'waiting',
@@ -270,21 +247,25 @@ class SelectionTrackingService
                     ],
                 };
 
+                if ($statusEnum === ApplicationStageStatus::FAILED) {
+                    $hasFailedBefore = true;
+                }
+
                 $applicantMessage = $history->applicant_message;
                 $publishedAt = $history->published_at;
                 $isCurrent = false;
             }
 
-            $stageName = (string) ($liveStage?->name ?? ($stage['name'] ?? 'Tahapan Seleksi'));
+            $stageName = (string) ($stage['name'] ?? 'Tahapan Seleksi');
             $stageName = match ($stageName) {
                 'Masa Orientasi Magang Dokter Umum Baru (atau Karyawan Baru)' => 'Masa Orientasi & Pembekalan Karyawan Baru',
                 'Seleksi test tulis, test skill, Test Wawancara' => 'Seleksi Tes Tertulis, Keterampilan, dan Wawancara',
                 'Seleksi test psikologi dan test kesehatan', 'Seleksi test kesehatan' => 'Seleksi Psikotes dan Pemeriksaan Kesehatan (MCU)',
                 default => $stageName,
             };
-            $stageDescription = $stage['description'] ?? ($liveStage?->description ?? null);
-            $startAt = ($liveStage && $liveStage->start_at) ? $liveStage->start_at : (! empty($stage['start_at']) ? Carbon::parse($stage['start_at']) : null);
-            $endAt = ($liveStage && $liveStage->end_at) ? $liveStage->end_at : (! empty($stage['end_at']) ? Carbon::parse($stage['end_at']) : null);
+            $stageDescription = $stage['description'] ?? null;
+            $startAt = ! empty($stage['start_at']) ? Carbon::parse($stage['start_at']) : null;
+            $endAt = ! empty($stage['end_at']) ? Carbon::parse($stage['end_at']) : null;
             $daysRemaining = $endAt ? (int) ceil(now()->diffInDays($endAt->endOfDay(), false)) : null;
             $isDeadlineApproaching = $endAt && $daysRemaining !== null && $daysRemaining >= 0 && $daysRemaining <= 3;
             $isPastDeadline = $endAt ? $endAt->endOfDay()->isPast() : false;

@@ -289,7 +289,7 @@ class ApplicationDraftAndSnapshotTest extends TestCase
         // 2. Second application in same period is rejected and redirected to existing application
         $res2 = $this->actingAs($user)->post(route('portal.applications.store', $vacancy2));
         $res2->assertRedirect(route('portal.applications.show', $firstApplication));
-        $res2->assertSessionHas('info', 'Anda sudah memiliki lamaran pada periode rekrutmen ini. Formasi tidak dapat diganti.');
+        $res2->assertSessionHas('info', 'Anda sudah memiliki lamaran pada periode rekrutmen ini.');
 
         $this->assertEquals(1, JobApplication::count());
     }
@@ -391,8 +391,8 @@ class ApplicationDraftAndSnapshotTest extends TestCase
         $vacancy->recruitmentPeriod->update(['status' => RecruitmentPeriodStatus::COMPLETED]);
         $vacancy->update(['status' => JobVacancyStatus::CLOSED]);
 
-        // Index redirects directly to show when application exists
-        $this->actingAs($user)->get(route('portal.applications.index'))->assertRedirect(route('portal.applications.show', $application));
+        // Index remains accessible so applicant can manage the draft.
+        $this->actingAs($user)->get(route('portal.applications.index'))->assertOk();
 
         // Show remains accessible
         $this->actingAs($user)->get(route('portal.applications.show', $application))->assertStatus(200);

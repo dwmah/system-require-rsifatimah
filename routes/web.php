@@ -49,8 +49,9 @@ Route::get('/rekrutmen-ditutup', function () {
 Route::middleware(['recruitment.open', 'applicant.redirect'])->group(function () {
     Route::get('/', [VacancyController::class, 'index'])->name('recruitment.index');
     Route::get('/lowongan', [VacancyController::class, 'index'])->name('vacancies.index');
-    Route::get('/lowongan/{jobVacancy}', [VacancyController::class, 'show'])->name('vacancies.show');
 });
+
+Route::get('/lowongan/{jobVacancy}', [VacancyController::class, 'show'])->name('vacancies.show');
 
 Route::middleware('recruitment.open')->group(function () {
     Route::get('/panduan/alur-pendaftaran', [GuideController::class, 'flow'])->name('guides.flow');
@@ -117,6 +118,9 @@ Route::middleware(['auth', 'applicant'])->prefix('portal')->name('portal.')->gro
     Route::match(['delete', 'post'], '/lamaran/{jobApplication}/batal', [ApplicationController::class, 'cancelDraft'])
         ->whereNumber('jobApplication')
         ->name('applications.cancel-draft');
+    Route::post('/lamaran/{jobApplication}/ganti-formasi', [ApplicationController::class, 'switchVacancy'])
+        ->whereNumber('jobApplication')
+        ->name('applications.switch-vacancy');
 
     // Berkas Persyaratan & Final Submit (Fase 8B)
     Route::get('/lamaran/{jobApplication}/berkas', [ApplicationDocumentController::class, 'index'])

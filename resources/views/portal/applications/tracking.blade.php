@@ -229,7 +229,7 @@
                                         if ($stage['is_current'] && in_array($stage['public_state'], ['waiting', 'in_progress'], true)) {
                                             $displayLabel = 'Tahap Aktif';
                                             $displayBadgeClass = 'bg-sky-50 text-[#0179B5] border-sky-300 font-bold';
-                                        } elseif (! $isPassed && ! $isFailed && ! $stage['is_current']) {
+                                        } elseif (! $isPassed && ! $isFailed && ! $isNotContinued && ! $stage['is_current']) {
                                             $displayLabel = 'Menunggu';
                                             $displayBadgeClass = 'bg-slate-100 text-slate-500 border-slate-200';
                                         }

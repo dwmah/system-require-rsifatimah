@@ -229,9 +229,9 @@ class PublicRecruitmentPortalTest extends TestCase
     }
 
     /**
-     * 9. Inactive/closed vacancy tidak dapat diakses sebagai public vacancy (404).
+     * 9. Detail vacancy tertutup tetap dapat dibaca publik.
      */
-    public function test_inactive_or_closed_vacancy_cannot_be_accessed_as_public_vacancy(): void
+    public function test_closed_vacancy_detail_remains_publicly_accessible(): void
     {
         // Pastikan ada 1 active vacancy agar portal tidak redirect ke closed
         $this->createActiveVacancy(['code' => 'ACTIVE-PORTAL']);
@@ -243,7 +243,8 @@ class PublicRecruitmentPortalTest extends TestCase
 
         $response = $this->get('/lowongan/POS-CLOSED-99');
 
-        $response->assertStatus(404);
+        $response->assertOk();
+        $response->assertSee('Ditutup');
     }
 
     /**

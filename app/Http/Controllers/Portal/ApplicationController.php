@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Portal;
 
+use App\Enums\JobApplicationStatus;
 use App\Exceptions\Recruitment\DuplicateApplicationException;
 use App\Exceptions\Recruitment\InactiveVacancyException;
 use App\Exceptions\Recruitment\IncompleteProfileException;
@@ -32,11 +33,13 @@ class ApplicationController extends Controller
             ->latest()
             ->first();
 
-        if ($application) {
+        if ($application && $application->status !== JobApplicationStatus::DRAFT) {
             return redirect()->route('portal.applications.show', $application);
         }
 
-        $applications = collect();
+        $applications = $application
+            ? collect([$application->load(['jobVacancy', 'recruitmentPeriod'])])
+            : collect();
 
         return view('portal.applications.index', compact('applications'));
     }
@@ -98,9 +101,22 @@ class ApplicationController extends Controller
             ->first();
 
         if ($existing) {
+            if ($request->boolean('confirm_switch')) {
+                Gate::authorize('changeVacancy', $existing);
+
+                try {
+                    $application = $service->switchVacancy($request->user(), $existing, $targetVacancy);
+
+                    return redirect()->route('portal.applications.show', $application)
+                        ->with('success', 'Formasi lamaran berhasil diganti.');
+                } catch (DomainException $e) {
+                    return redirect()->back()->with('error', $e->getMessage());
+                }
+            }
+
             // Sudah ada lamaran pada periode ini, formasi tidak dapat diganti
             return redirect()->route('portal.applications.show', $existing)
-                ->with('info', 'Anda sudah memiliki lamaran pada periode rekrutmen ini. Formasi tidak dapat diganti.');
+                ->with('info', 'Anda sudah memiliki lamaran pada periode rekrutmen ini.');
         }
 
         try {
@@ -165,6 +181,31 @@ class ApplicationController extends Controller
         } catch (DomainException $e) {
             return redirect()->back()
                 ->with('error', $e->getMessage());
+        }
+    }
+
+    /**
+     * Mengganti formasi pada draft lamaran pelamar.
+     */
+    public function switchVacancy(
+        Request $request,
+        JobApplication $jobApplication,
+        JobApplicationService $service
+    ): RedirectResponse {
+        Gate::authorize('changeVacancy', $jobApplication);
+
+        $validated = $request->validate([
+            'job_vacancy_id' => ['required', 'integer', 'exists:job_vacancies,id'],
+        ]);
+        $newVacancy = JobVacancy::findOrFail($validated['job_vacancy_id']);
+
+        try {
+            $application = $service->switchVacancy($request->user(), $jobApplication, $newVacancy);
+
+            return redirect()->route('portal.applications.show', $application)
+                ->with('success', 'Formasi lamaran berhasil diganti.');
+        } catch (DomainException $e) {
+            return redirect()->back()->with('error', $e->getMessage());
         }
     }
 

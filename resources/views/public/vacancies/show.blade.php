@@ -13,7 +13,7 @@
                     <span class="text-xs font-mono font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-md">
                         {{ $jobVacancy->code }}
                     </span>
-                    @if (! $jobVacancy->isCurrentlyOpen())
+                    @if (! $jobVacancy->isClosingSoon() && ! $jobVacancy->isCurrentlyOpen())
                         <x-ui.badge variant="neutral" dot size="sm">
                             Ditutup
                         </x-ui.badge>
@@ -202,7 +202,7 @@
                         </div>
                         <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
                             <span class="text-slate-500">Status Seleksi:</span>
-                            @if (! $jobVacancy->isCurrentlyOpen())
+                            @if (! $jobVacancy->isClosingSoon() && ! $jobVacancy->isCurrentlyOpen())
                                 <x-ui.badge variant="neutral" size="sm">Ditutup</x-ui.badge>
                             @elseif ($isClosingSoon && $remainingText)
                                 <x-ui.badge variant="warning" dot size="sm">Segera Ditutup (Sisa {{ $remainingText }})</x-ui.badge>
@@ -226,7 +226,7 @@
                                 >
                                     <span>Kelola Lowongan (Admin)</span>
                                 </a>
-                            @elseif (! $jobVacancy->isCurrentlyOpen())
+                            @elseif (! $jobVacancy->isClosingSoon() && ! $jobVacancy->isCurrentlyOpen())
                                 <button
                                     type="button"
                                     disabled
@@ -274,27 +274,28 @@
                                     Anda sedang mengerjakan berkas draft untuk formasi ini.
                                 </p>
                             @elseif ($existingApplication && $existingApplication->isDraft() && $existingApplication->job_vacancy_id !== $jobVacancy->id)
-                                {{-- KASUS: Pelamar sudah punya draft di formasi lain - tidak bisa ganti --}}
+                                {{-- Pelamar dapat mengganti draft ke formasi ini setelah konfirmasi. --}}
                                 <div class="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 space-y-1.5">
                                     <span class="font-bold text-amber-800 flex items-center gap-1.5">
                                         <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                                         </svg>
-                                        Formasi Telah Dipilih
+                                        Ganti Formasi Lamaran?
                                     </span>
                                     <p class="text-[11px] leading-relaxed">
-                                        Anda sudah memiliki draft lamaran untuk formasi <strong>{{ $existingApplication->jobVacancy->title }}</strong>. Formasi tidak dapat diganti.
+                                        Lamaran Sebelumnya Akan Dihapus. Formasi lama: <strong>{{ $existingApplication->jobVacancy->title }}</strong>.
+                                    </p>
+                                    <p class="text-[11px] leading-relaxed">Profil Anda Tetap Aman Tersimpan.
                                     </p>
                                 </div>
-                                <a
-                                    href="{{ route('portal.applications.show', $existingApplication) }}"
-                                    class="w-full inline-flex items-center justify-center gap-2 font-semibold rounded-lg text-xs px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white shadow-xs transition-colors"
-                                >
-                                    <span>Lihat Draft Lamaran Saya</span>
-                                    <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                                    </svg>
-                                </a>
+                                <form method="POST" action="{{ route('portal.applications.store', $jobVacancy) }}" class="w-full">
+                                    @csrf
+                                    <input type="hidden" name="job_vacancy_id" value="{{ $jobVacancy->id }}">
+                                    <input type="hidden" name="confirm_switch" value="1">
+                                    <button type="submit" class="w-full inline-flex items-center justify-center gap-2 font-semibold rounded-lg text-sm px-4 py-2.5 bg-rsi-700 hover:bg-rsi-800 text-white shadow-xs transition-colors">
+                                        Lamar Posisi Ini Sekarang, Ya, Ganti ke Formasi Ini
+                                    </button>
+                                </form>
                             @else
                                 <a
                                     href="{{ route('portal.applications.start', $jobVacancy) }}"

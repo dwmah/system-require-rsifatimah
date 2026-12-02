@@ -20,7 +20,7 @@ class SelectionStageSyncTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_newly_added_vacancy_stage_syncs_and_appears_in_applicant_tracking_timeline(): void
+    public function test_newly_added_vacancy_stage_does_not_change_submitted_snapshot_timeline(): void
     {
         // 1. Buat pelamar
         $user = User::factory()->create([
@@ -137,25 +137,16 @@ class SelectionStageSyncTest extends TestCase
         $trackingData = $trackingService->tracking($application);
 
         $this->assertTrue($trackingData['has_snapshot']);
-        $this->assertCount(3, $trackingData['stages'], 'Tahapan ke-3 harus muncul di output tracking pelamar');
+        $this->assertCount(2, $trackingData['stages'], 'Tracking harus tetap mengikuti snapshot lamaran');
 
         $stageIds = array_column($trackingData['stages'], 'id');
-        $this->assertContains($stage3->id, $stageIds, 'ID tahapan ke-3 harus ada di tracking');
-
-        $stage3Output = collect($trackingData['stages'])->firstWhere('id', $stage3->id);
-        $this->assertNotNull($stage3Output);
-        $this->assertEquals('Wawancara Direksi & Komite Medis', $stage3Output['name']);
-        $this->assertEquals(3, $stage3Output['sort_order']);
-        $this->assertEquals('waiting', $stage3Output['public_state']);
-        $this->assertEquals('Menunggu', $stage3Output['label']);
-        $this->assertNull($stage3Output['applicant_message']);
-        $this->assertNull($stage3Output['published_at']);
+        $this->assertNotContains($stage3->id, $stageIds, 'Tahapan live baru tidak boleh masuk ke snapshot lama');
 
         // 6. Verifikasi via HTTP route tracking portal pelamar
         $response = $this->actingAs($user)->get(route('portal.applications.tracking', $application));
         $response->assertOk();
         $response->assertSee('Seleksi Administrasi & Berkas');
         $response->assertSee('Ujian Tulis & CBT');
-        $response->assertSee('Wawancara Direksi & Komite Medis');
+        $response->assertDontSee('Wawancara Direksi & Komite Medis');
     }
 }

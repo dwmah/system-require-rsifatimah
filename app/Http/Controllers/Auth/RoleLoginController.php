@@ -48,6 +48,11 @@ class RoleLoginController extends Controller
         Auth::login($user, $request->boolean('remember'));
         $request->session()->regenerate();
 
+        $intended = $request->session()->get('url.intended');
+        if ($intended && str_contains($intended, '/portal')) {
+            $request->session()->forget('url.intended');
+        }
+
         return redirect()->intended(route('admin.dashboard'));
     }
 }

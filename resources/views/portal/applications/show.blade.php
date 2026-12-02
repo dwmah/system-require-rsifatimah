@@ -226,6 +226,7 @@
 
                 @if ($isDraft)
                     <div class="flex items-center gap-2 self-start sm:self-auto">
+                        <a href="{{ route('vacancies.index') }}" class="text-xs font-semibold text-rsi-700 hover:underline">Ganti Formasi</a>
                         <button
                             type="button"
                             @click="showCancelModal = true"
@@ -234,7 +235,7 @@
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                             </svg>
-                            <span>Batalkan Lamaran</span>
+                            <span>Batalkan Draft</span>
                         </button>
                     </div>
                 @else
@@ -279,7 +280,7 @@
                     </svg>
                     <div class="space-y-0.5 text-[11px] leading-relaxed">
                         <span class="font-bold block text-sky-950">Aturan Pemilihan Formasi:</span>
-                        <span>Formasi yang telah dipilih <strong>tidak dapat diganti</strong>. Jika ingin melamar posisi lain, Anda harus <strong>Batalkan Lamaran</strong> (akun pendaftaran akan dihapus), kemudian mendaftar ulang. Pilihan formasi akan <strong>terkunci permanen</strong> setelah Anda melakukan <strong>Final Submit</strong>.</span>
+                        <span>Anda dapat mengganti formasi selama lamaran masih draft. Pilihan formasi akan <strong>terkunci permanen</strong> setelah Anda melakukan <strong>Final Submit</strong>.</span>
                     </div>
                 </div>
 

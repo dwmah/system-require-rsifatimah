@@ -62,11 +62,11 @@ class ApplicantPublicNavigationTest extends TestCase
         $response->assertRedirect(route('portal.home'));
     }
 
-    public function test_authenticated_applicant_cannot_access_vacancy_detail_page_and_is_redirected_to_portal_home(): void
+    public function test_authenticated_applicant_can_access_vacancy_detail_page_for_draft_switching(): void
     {
         $response = $this->actingAs($this->applicant)->get(route('vacancies.show', $this->vacancy));
 
-        $response->assertRedirect(route('portal.home'));
+        $response->assertOk();
     }
 
     public function test_authenticated_applicant_cannot_access_root_page_and_is_redirected_to_portal_home(): void
@@ -119,8 +119,8 @@ class ApplicantPublicNavigationTest extends TestCase
         $loginUrl = route('login', ['intended' => route('portal.applications.index')]);
         $this->get($loginUrl)->assertStatus(200);
 
-        $response = $this->post(route('login.store'), [
-            'login' => $admin->email,
+        $response = $this->post(route('admin.login.store'), [
+            'email' => $admin->email,
             'password' => 'password',
         ]);
 

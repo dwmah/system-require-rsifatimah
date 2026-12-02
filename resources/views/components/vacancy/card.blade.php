@@ -56,7 +56,7 @@
                 {{ $vacancy->code }}
             </span>
 
-            @if (! $vacancy->isCurrentlyOpen())
+            @if (! $vacancy->isClosingSoon() && ! $vacancy->isCurrentlyOpen())
                 <x-ui.badge variant="neutral" size="sm">
                     Ditutup
                 </x-ui.badge>
