@@ -8,8 +8,8 @@ use App\Models\ApplicantProfile;
 use App\Models\JobVacancy;
 use App\Models\RecruitmentPeriod;
 use App\Models\User;
+use App\Notifications\ApplicantPasswordResetOtpNotification;
 use App\Support\PhoneNumberNormalizer;
-use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -424,7 +424,7 @@ class ApplicantAuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
-    public function test_forgot_password_sends_reset_link_for_active_user_email(): void
+    public function test_forgot_password_sends_otp_for_active_applicant_email(): void
     {
         Notification::fake();
 
@@ -434,14 +434,16 @@ class ApplicantAuthenticationTest extends TestCase
             'phone' => '6281234567810',
             'password' => 'Password123',
             'is_active' => true,
+            'role' => User::ROLE_APPLICANT,
         ]);
 
         $response = $this->post(route('password.email'), [
             'identifier' => 'active@example.com',
         ]);
 
-        $response->assertSessionHas('status');
-        Notification::assertSentTo($user, ResetPassword::class);
+        $response->assertRedirect(route('password.otp.show', ['email' => 'active@example.com']))
+            ->assertSessionHas('status');
+        Notification::assertSentTo($user, ApplicantPasswordResetOtpNotification::class);
     }
 
     public function test_forgot_password_rejects_phone_number_and_requires_email(): void
@@ -503,7 +505,8 @@ class ApplicantAuthenticationTest extends TestCase
 
     public function test_reset_password_page_requires_token_parameter(): void
     {
-        $response = $this->get('/reset-password/sample-token?email=user@example.com');
+        $response = $this->withSession(['password_reset_verified_email' => 'user@example.com'])
+            ->get('/reset-password/sample-token?email=user@example.com');
         $response->assertStatus(200);
         $response->assertSee('Perbarui Password Akun');
         $response->assertSee('sample-token');
@@ -521,12 +524,13 @@ class ApplicantAuthenticationTest extends TestCase
 
         $token = Password::broker()->createToken($user);
 
-        $response = $this->post(route('password.update'), [
-            'token' => $token,
-            'email' => 'target@example.com',
-            'password' => 'NewPassword123',
-            'password_confirmation' => 'NewPassword123',
-        ]);
+        $response = $this->withSession(['password_reset_verified_email' => 'target@example.com'])
+            ->post(route('password.update'), [
+                'token' => $token,
+                'email' => 'target@example.com',
+                'password' => 'NewPassword123',
+                'password_confirmation' => 'NewPassword123',
+            ]);
 
         $response->assertRedirect(route('login'));
         $response->assertSessionHas('status', 'Password berhasil diperbarui. Silakan masuk kembali.');
@@ -547,12 +551,13 @@ class ApplicantAuthenticationTest extends TestCase
 
         $token = Password::broker()->createToken($user);
 
-        $response = $this->post(route('password.update'), [
-            'token' => $token,
-            'email' => 'inactive_target@example.com',
-            'password' => 'NewPassword123',
-            'password_confirmation' => 'NewPassword123',
-        ]);
+        $response = $this->withSession(['password_reset_verified_email' => 'inactive_target@example.com'])
+            ->post(route('password.update'), [
+                'token' => $token,
+                'email' => 'inactive_target@example.com',
+                'password' => 'NewPassword123',
+                'password_confirmation' => 'NewPassword123',
+            ]);
 
         $response->assertSessionHasErrors(['email']);
         $user->refresh();

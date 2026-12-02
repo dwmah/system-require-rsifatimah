@@ -7,7 +7,7 @@ use App\Enums\RecruitmentPeriodStatus;
 use App\Models\JobVacancy;
 use App\Models\RecruitmentPeriod;
 use App\Models\User;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\ApplicantPasswordResetOtpNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
@@ -30,8 +30,10 @@ class HttpRateLimitingTest extends TestCase
 
         RateLimiter::clear('password-reset-minute:192.168.20.1');
         RateLimiter::clear('password-reset-hour:192.168.20.1');
+        RateLimiter::clear('password-reset-target:'.hash('sha256', 'resettarget@example.com'));
         RateLimiter::clear('password-reset-minute:192.168.20.2');
         RateLimiter::clear('password-reset-hour:192.168.20.2');
+        RateLimiter::clear('password-reset-target:'.hash('sha256', 'random1@example.com'));
         RateLimiter::clear('password-reset-minute:192.168.20.3');
         RateLimiter::clear('password-reset-hour:192.168.20.3');
     }
@@ -191,7 +193,7 @@ class HttpRateLimitingTest extends TestCase
             ]);
 
         $response->assertSessionHas('status');
-        Notification::assertSentTo($user, ResetPassword::class);
+        Notification::assertSentTo($user, ApplicantPasswordResetOtpNotification::class);
     }
 
     public function test_exceeding_password_reset_rate_limit_returns_429(): void
@@ -200,7 +202,7 @@ class HttpRateLimitingTest extends TestCase
 
         $ip = '192.168.20.2';
 
-        // 5 requests allowed per minute from the same IP
+        // Five requests allowed per minute from same IP.
         for ($i = 1; $i <= 5; $i++) {
             $response = $this->withServerVariables(['REMOTE_ADDR' => $ip])
                 ->post(route('password.email'), [
@@ -269,7 +271,7 @@ class HttpRateLimitingTest extends TestCase
         $responseNonExisting->assertSessionHas('status');
         $this->assertEquals(
             session('status'),
-            'Jika data tersebut terdaftar dan akun masih aktif, instruksi reset password akan dikirim ke email akun Anda.'
+            'Jika data tersebut terdaftar dan akun masih aktif, kode OTP akan dikirim ke email Anda.'
         );
     }
 

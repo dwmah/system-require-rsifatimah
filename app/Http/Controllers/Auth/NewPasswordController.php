@@ -18,6 +18,8 @@ class NewPasswordController extends Controller
      */
     public function create(Request $request, string $token): View
     {
+        abort_unless($request->session()->get('password_reset_verified_email') === $request->query('email'), 403);
+
         return view('auth.reset-password', [
             'token' => $token,
             'email' => $request->query('email'),
@@ -29,6 +31,8 @@ class NewPasswordController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        abort_unless($request->session()->get('password_reset_verified_email') === $request->input('email'), 403);
+
         $user = User::where('email', $request->input('email'))->first();
         $passwordRules = ['required', 'confirmed', 'min:8'];
         if ($user?->isApplicant()) {
@@ -48,7 +52,9 @@ class NewPasswordController extends Controller
             'password.confirmed' => 'Konfirmasi password tidak sesuai.',
         ]);
 
-        $user = User::where('email', $request->email)->first();
+        $user = User::where('email', $request->email)
+            ->where('role', User::ROLE_APPLICANT)
+            ->first();
 
         // If user doesn't exist or is not active, fail securely without revealing details
         if (! $user || ! $user->is_active) {
@@ -69,6 +75,8 @@ class NewPasswordController extends Controller
         );
 
         if ($status === Password::PASSWORD_RESET) {
+            $request->session()->forget('password_reset_verified_email');
+
             return redirect()->route('login')->with('status', 'Password berhasil diperbarui. Silakan masuk kembali.');
         }
 

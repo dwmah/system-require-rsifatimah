@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\AdminVacancyController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\NewPasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Auth\PasswordResetOtpController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\RoleLoginController;
 use App\Http\Controllers\Portal\ApplicantApplicationController;
@@ -73,6 +74,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/lupa-password', [PasswordResetLinkController::class, 'store'])
         ->middleware('throttle:password-reset-link')
         ->name('password.email');
+    Route::get('/verifikasi-otp-password', [PasswordResetOtpController::class, 'show'])->name('password.otp.show');
+    Route::post('/verifikasi-otp-password', [PasswordResetOtpController::class, 'verify'])
+        ->middleware('throttle:password-otp-verify')
+        ->name('password.otp.verify');
     Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
     Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.update');
 

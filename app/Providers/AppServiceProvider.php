@@ -5,6 +5,7 @@ namespace App\Providers;
 use Carbon\Carbon;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -67,43 +68,36 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        RateLimiter::for('password-otp-verify', function (Request $request) {
+            return [
+                Limit::perMinute(5)
+                    ->by('password-otp:'.$request->ip().'|'.strtolower(trim((string) $request->input('email')))),
+            ];
+        });
+
         RateLimiter::for('password-reset-link', function (Request $request) {
-            $limits = [
+            $email = strtolower(trim((string) ($request->input('email') ?? $request->input('identifier'))));
+
+            return [
                 Limit::perMinute(5)
                     ->by('password-reset-minute:'.$request->ip())
-                    ->response(function (Request $request, array $headers) {
-                        return response(
-                            'Terlalu banyak permintaan reset password. Silakan coba kembali beberapa saat lagi.',
-                            429,
-                            $headers
-                        );
-                    }),
+                    ->response($this->tooManyPasswordResetResponse(...)),
+                Limit::perMinute(3)
+                    ->by('password-reset-target:'.hash('sha256', $email))
+                    ->response($this->tooManyPasswordResetResponse(...)),
                 Limit::perHour(30)
                     ->by('password-reset-hour:'.$request->ip())
-                    ->response(function (Request $request, array $headers) {
-                        return response(
-                            'Terlalu banyak permintaan reset password. Silakan coba kembali beberapa saat lagi.',
-                            429,
-                            $headers
-                        );
-                    }),
+                    ->response($this->tooManyPasswordResetResponse(...)),
             ];
-
-            $rawIdentifier = trim((string) $request->input('identifier'));
-            if ($rawIdentifier !== '') {
-                $hashedIdentifier = hash('sha256', strtolower($rawIdentifier));
-                $limits[] = Limit::perMinute(3)
-                    ->by('password-reset-target:'.$hashedIdentifier)
-                    ->response(function (Request $request, array $headers) {
-                        return response(
-                            'Terlalu banyak permintaan reset password. Silakan coba kembali beberapa saat lagi.',
-                            429,
-                            $headers
-                        );
-                    });
-            }
-
-            return $limits;
         });
+    }
+
+    protected function tooManyPasswordResetResponse(Request $request, array $headers): Response
+    {
+        return response(
+            'Terlalu banyak permintaan reset password. Silakan coba kembali beberapa saat lagi.',
+            429,
+            $headers
+        );
     }
 }
