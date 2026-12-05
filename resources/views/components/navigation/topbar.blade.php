@@ -11,7 +11,7 @@
 @endphp
 
 <header class="bg-[#0179B5] border-b border-[#016699] fixed top-0 inset-x-0 z-40 shadow-xs">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="w-full px-4 sm:px-6">
         <div class="flex items-center justify-between h-16">
             {{-- Left: Brand and Mobile Hamburger Toggle --}}
             <div class="flex items-center gap-3">
